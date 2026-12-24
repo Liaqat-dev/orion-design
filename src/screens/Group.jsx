@@ -5,7 +5,8 @@ import { ArrowUp } from 'lucide-react';
 import { Loader, SkeletonCard, Stat } from '../ui/basics.jsx';
 import { Screen, SearchBar, Top } from '../ui/chrome.jsx';
 import { Cards } from '../ui/cards.jsx';
-import { FilterSheet, EMPTY, matches, chipsOf } from '../ui/filters.jsx';
+import { byDate } from '../ui/cardDesigns.jsx';
+import { FilterSheet, matches, chipsOf } from '../ui/filters.jsx';
 import { useOverlay } from '../nav/navigation.jsx';
 import { useStore } from '../store.jsx';
 import { find, GROUPS, Q } from '../data/records.js';
@@ -19,12 +20,12 @@ export function BackToTop({ box }) {
 
 export default function Group({ id }) {
   const g = GROUPS.find((x) => x.id === id) || GROUPS[1];
-  const { query, deepFilter, set } = useStore();
-  const f = deepFilter || EMPTY;
+  const { query, filters, setFilter } = useStore();
+  const f = filters.deep;
   const [n, setN] = useState(4);
   const box = useRef(null), end = useRef(null);
   const ov = useOverlay();
-  const ids = g.ids.filter((x) => matches(g.kind, find(g.kind, x), f, CONF));
+  const ids = byDate(g.ids.map((x) => [g.kind, x])).map((x) => x[1]).filter((x) => matches(g.kind, find(g.kind, x), f, CONF));
   const count = chipsOf(f, CONF, () => {}).length;
   const total = count ? ids.length : g.n;
   const left = n < ids.length;
@@ -39,10 +40,10 @@ export default function Group({ id }) {
     <Screen list scrollRef={box} floating={<BackToTop box={box} />}>
       <Top title={g.title} back><SearchBar scope="deep" value={query.deep || Q} count={count} onFilter={ov.show} /></Top>
       <Stat n={total} unit={`results for ${query.deep || Q}`} />
-      <Cards items={ids.slice(0, n).map((x) => [g.kind, x])} legend />
+      <Cards items={ids.slice(0, n).map((x) => [g.kind, x])} />
       {left ? <div ref={end}><SkeletonCard /><div className="loading-more"><Loader /><b>Loading more, {Math.min(n, ids.length)} of {total}</b></div></div>
         : <div className="the-end"><h2>{total > ids.length ? 'End of the sample' : `That’s all ${total}`}</h2><p>{total > ids.length ? `This preview holds ${ids.length} of the ${total}.` : `No more results in ${g.title}.`}</p></div>}
-      <FilterSheet ov={ov} over={g.title} conf={CONF} value={f} onApply={(x) => set({ deepFilter: x })} />
+      <FilterSheet ov={ov} over={g.title} conf={CONF} value={f} onApply={(x) => setFilter('deep', x)} />
     </Screen>
   );
 }

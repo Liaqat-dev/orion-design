@@ -24,7 +24,7 @@ function render(path) {
     case 'search': return a === 'deep' || a === 'ioc' || MODULES[a] ? <Search scope={a} /> : <Home />;
     case 'results': return <Results />;
     case 'group': return <Group id={a} />;
-    case 'ioc': return <Ioc />;
+    case 'ioc': return a === 'results' ? <Ioc /> : <Home mode="ioc" />;
     case 'module': return MODULES[a] ? <Module key={a} id={a} /> : <Home />;
     case 'report': return <Report kind={a} id={b} />;
     case 'account': return <Account />;

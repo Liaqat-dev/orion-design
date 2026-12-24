@@ -5,10 +5,12 @@ import { ChevronDown, Copy, Plus, Search, Trash2 } from 'lucide-react';
 import { Button, cx, IconButton } from './basics.jsx';
 import { Checkbox, DateRange, Field, FieldError, Group, parseDate, Radios, rangeText, Segmented, Toggle } from './fields.jsx';
 import { Sheet } from './overlays.jsx';
+import { EMPTY } from '../data/filters.js';
 import { useStore } from '../store.jsx';
 
+export { EMPTY };
+
 const FIELDS = { Domain: ['m_domain', 'example.com'], Email: ['m_email', 'name@example.com'], 'IP address': ['m_ip', '192.168.0.1'], Username: ['m_username', 'username'], Phone: ['m_phone', '+31 20 555 0100'], Employer: ['m_employer', 'Company name'] };
-export const EMPTY = { by: 'Any term', net: 'All', range: [], pick: 'All', safe: true, severity: 'Any', risk: 'Any', remote: 'Any', platform: 'Any', cve: '', cwe: '', product: '', tag: '', family: '', country: '', min: '', max: '', letters: false, numbers: false, special: false, rows: [{ field: 'Domain', value: '', join: 'And' }] };
 
 const badRow = (r) => {
   const v = r.value.trim();
@@ -95,7 +97,7 @@ function MatchFields({ rows, onChange }) {
               </div>
             );
           })}
-          <button type="button" className="add-field" onClick={() => onChange([...rows, { field: 'Email', value: '', join: 'And' }])}><Plus size={19} strokeWidth={2} />Add field</button>
+          {rows.length < 8 && <button type="button" className="add-field" onClick={() => onChange([...rows, { field: 'Email', value: '', join: 'And' }])}><Plus size={19} strokeWidth={2} />Add field</button>}
         </div>
       </Group>
       {q && rows.length > 1 && <div className="query"><div className="line"><b className="grow">Searches for</b><button type="button" onClick={() => copy(q)}><Copy size={16} strokeWidth={2} />Copy</button></div><p className="mono">{q.split(/(m_\w+)/).map((x, i) => (/^m_/.test(x) ? <b key={i}>{x}</b> : x))}</p></div>}

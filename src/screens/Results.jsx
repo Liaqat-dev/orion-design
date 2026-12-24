@@ -4,6 +4,7 @@ import { Button, Count, Heading, Loader, Notice, SkeletonCard, World } from '../
 import { Tabs } from '../ui/fields.jsx';
 import { Chips, Screen, SearchBar, Top } from '../ui/chrome.jsx';
 import { Cards } from '../ui/cards.jsx';
+import { byDate } from '../ui/cardDesigns.jsx';
 import { chipsOf, EMPTY, FilterSheet, matches } from '../ui/filters.jsx';
 import { useNav, useOverlay } from '../nav/navigation.jsx';
 import { useStore } from '../store.jsx';
@@ -28,8 +29,8 @@ export default function Results() {
   const nav = useNav();
   const store = useStore();
   const q = store.query.deep || Q;
-  const f = store.deepFilter || EMPTY;
-  const setF = (deepFilter) => store.set({ deepFilter });
+  const f = store.filters.deep;
+  const setF = (x) => store.setFilter('deep', x);
   const [tab, setTab] = useState('All');
   const [more, setMore] = useState({});
   const ov = useOverlay();
@@ -37,7 +38,7 @@ export default function Results() {
   const chips = chipsOf(f, DEEP, setF);
 
   const groups = useMemo(() => GROUPS.filter((g) => f.pick === 'All' || g.platform === f.pick || (f.pick === 'Malware Bazaar' && g.id === 'actors')).map((g) => {
-    const ids = g.ids.filter((id) => matches(g.kind, find(g.kind, id), f, NO_PICK));
+    const ids = byDate(g.ids.map((id) => [g.kind, id])).map((x) => x[1]).filter((id) => matches(g.kind, find(g.kind, id), f, NO_PICK));
     return { ...g, ids, n: chips.length ? ids.length : g.n };
   }).filter((g) => g.ids.length), [f, chips.length]);
   const total = groups.reduce((a, g) => a + g.n, 0);
@@ -48,7 +49,7 @@ export default function Results() {
 
   if (loading) return <Screen list>{head()}<div className="searching"><Loader /><b>Searching ten groups</b></div><div className="cards"><SkeletonCard /><SkeletonCard /><SkeletonCard /></div>{sheet}</Screen>;
   if (!known(q)) return (
-    <Screen bar="#E7EEF8"><NoResults top={head('on-map', true)} title={<>Nothing out there for {q}</>} actions={<><Action icon={<Search size={20} strokeWidth={1.75} />} onClick={() => store.search('deep', Q)}>Try {Q}</Action><Action icon={<FingerprintPattern size={20} strokeWidth={1.75} />} onClick={() => { store.search('ioc', q); nav.push('/ioc'); }}>Look it up in IOC</Action></>}>Check the spelling, or search for part of the name.</NoResults>{sheet}</Screen>
+    <Screen bar="#E7EEF8"><NoResults top={head('on-map', true)} title={<>Nothing out there for {q}</>} actions={<><Action icon={<Search size={20} strokeWidth={1.75} />} onClick={() => store.search('deep', Q)}>Try {Q}</Action><Action icon={<FingerprintPattern size={20} strokeWidth={1.75} />} onClick={() => { store.search('ioc', q); nav.push('/ioc/results'); }}>Look it up in IOC</Action></>}>Check the spelling, or search for part of the name.</NoResults>{sheet}</Screen>
   );
   if (!groups.length) return (
     <Screen bar="#E7EEF8"><NoResults top={head('on-map', true)} title="The filters hid everything" actions={<>{chips.map(([l, off]) => <Action key={l} onClick={off}>Remove {l}</Action>)}<Action onClick={() => setF(EMPTY)}>Clear all filters</Action></>}>Without them, this search has 73 results.</NoResults>{sheet}</Screen>
@@ -64,7 +65,7 @@ export default function Results() {
           <div className="shares">{big.map((g) => <div key={g.id}><b>{g.n}</b><small>{g.tab}</small></div>)}{rest > 0 && <div><b>{rest}</b><small>All others</small></div>}</div></div>
       )}
       {shown.map((g) => {
-        const n = more[g.id] ? 4 : store.cards === '3' ? 3 : 2; // short rows leave room for one more
+        const n = more[g.id] ? 4 : store.cards === '3' ? 3 : 2; // the timeline is short, so there is room for one more
         return (
           <section key={g.id} className="results">
             <Heading right={<Count n={g.n} unit={g.n === 1 ? 'result' : 'results'} />}>{g.title}</Heading>

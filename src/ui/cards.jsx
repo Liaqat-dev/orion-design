@@ -1,13 +1,13 @@
 // The eight result cards.
 import { memo, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { ArrowRight, Check, ChevronDown, Copy, Eye, Link as LinkIcon, MessageSquare, TriangleAlert } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Eye, Link as LinkIcon, MessageSquare, TriangleAlert } from 'lucide-react';
 import { Button, CopyButton, cx, Icon, IconButton, Mark, Net, Spec, Status } from './basics.jsx';
 import { Dialog } from './overlays.jsx';
 import { useNav, useOverlay } from '../nav/navigation.jsx';
 import { find } from '../data/records.js';
 import { useStore } from '../store.jsx';
-import { Compact, LEGEND, Panel } from './cardDesigns.jsx';
+import { Box, Ticket, Timeline } from './cardDesigns.jsx';
 
 export const useOpen = (kind, id) => { const nav = useNav(); return () => nav.push(`/report/${kind}/${id}`); };
 const Go = ({ onClick }) => <IconButton label="View report" className="go" onClick={onClick}><ArrowRight size={22} strokeWidth={2} /></IconButton>;
@@ -69,15 +69,15 @@ export function ChatCard({ id, r }) {
     </article>
   );
 }
-// the card gets darker as the risk goes up
 export function ExploitCard({ id, r }) {
   const open = useOpen('exploit', id);
-  const { copy } = useStore();
   return (
-    <article className={cx('exploit', `risk-${(r.risk || 'none').toLowerCase()}`)}>
-      <div className="line"><b className="grow">{r.risk || 'Not rated'}</b><small>{r.date}</small><IconButton label="Copy source link" onClick={() => copy(r.addr)}><Copy size={18} strokeWidth={1.75} /></IconButton></div>
-      <button type="button" className="card-main" onClick={open}><h3>{r.title}</h3><small>{r.source}</small><small className="ex-k">Target</small><b className="ex-v">{r.target}</b></button>
-      <div className="ex-foot"><div className="grow"><div className="ids">{r.ids.map((v) => <button key={v} type="button" aria-label={`Copy ${v}`} onClick={() => copy(v)}>{v}</button>)}</div><small>{r.ev} evidence, {r.poc ? 'has a proof of concept' : 'no proof of concept'}</small></div><IconButton label="View report" onClick={open}><ArrowRight size={22} strokeWidth={2} /></IconButton></div>
+    <article className="card dated"><Day date={r.date} />
+      <div>
+        <button type="button" className="card-main" onClick={open}><small className={cx('risk-word', r.risk === 'Critical' && 'crit')}>{r.risk ? `${r.risk} risk` : 'Risk not rated'}</small><h3>{r.title}</h3><small>{r.source}</small></button>
+        <div className="ex-rows"><KV k="Target">{r.target}</KV>{r.ids.map((v) => <KV key={v} k={v.startsWith('CVE') ? 'CVE' : 'Weakness'} mono>{v}</KV>)}</div>
+        <Foot onOpen={open}><span className="fact">{r.ev} evidence</span><span className="fact">{r.poc ? 'Proof of concept' : 'No proof of concept'}</span></Foot>
+      </div>
     </article>
   );
 }
@@ -159,17 +159,16 @@ export function ThreatCard({ r }) {
 const KINDS = { report: ReportCard, site: SiteCard, post: PostCard, chat: ChatCard, exploit: ExploitCard, actor: ActorCard, login: LoginCard, threat: ThreatCard };
 export const Card = memo(function Card({ kind, id, design }) {
   const r = find(kind, id);
-  if (design === '3') return <Compact kind={kind} id={id} r={r} />;
-  if (design === '2' || design === '4') return <Panel kind={kind} id={id} r={r} colour={design === '4'} />;
+  if (design === '2') return <Box kind={kind} id={id} r={r} />;
+  if (design === '4') return <Ticket kind={kind} id={id} r={r} />;
   const K = KINDS[kind];
   return <K id={id} r={r} />;
 });
-export function Cards({ items, legend }) {
+export function Cards({ items }) {
   const { cards } = useStore();
   return (
     <motion.div key={cards} className={`cards cards-${cards}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
-      {legend && cards === '4' && items[0] && <p className="legend">{LEGEND[items[0][0]]}</p>}
-      {items.map(([kind, id]) => <Card key={id} kind={kind} id={id} design={cards} />)}
+      {cards === '3' ? <Timeline items={items} /> : items.map(([kind, id]) => <Card key={id} kind={kind} id={id} design={cards} />)}
     </motion.div>
   );
 }

@@ -14,10 +14,10 @@ export function useStatusBar(color = '#FFFFFF') {
   useEffect(() => { if (active) document.querySelector('meta[name="theme-color"]').content = color; }, [active, color]);
 }
 
-// `list` marks screens that show cards: they get the card switch, and a grey page for the white boxes
+// `list` marks screens that show cards: they get the card switch, and a grey page for the white boxes and tickets
 export function Screen({ bar, dock, children, className, scrollRef, floating, list }) {
   const { cards } = useStore();
-  const grey = list && cards === '2';
+  const grey = list && (cards === '2' || cards === '4');
   useStatusBar(bar || (grey ? '#F1F4F8' : undefined));
   return (
     <div className={cx('screen', className, grey && 'grey', list && 'has-switch')}>

@@ -11,7 +11,7 @@ import { Segmented } from '../ui/fields.jsx';
 import { useInstall } from '../install.js';
 
 const SETS = {
-  Home: { key: 'home', list: VARIANTS, dir: '/home/', word: 'Home design', note: 'Swipe to compare the designs for the first screen.' },
+  Home: { key: 'home', list: VARIANTS, dir: '/home/', word: 'Home design', note: 'Swipe to compare the Search home, for Deep Search and IOC.' },
   Cards: { key: 'cards', list: CARD_DESIGNS, dir: '/cards/', word: 'Card design', note: 'Swipe to compare the cards in modules, IOC and search.' },
 };
 
@@ -19,7 +19,7 @@ export default function Designs({ start }) {
   useStatusBar('#F1F4F8');
   const nav = useNav();
   const store = useStore();
-  const { home, cards, chip, set, say } = store;
+  const { home, cards, buttons, set, say } = store;
   const [part, setPart] = useState(start);
   const { key, list, dir, word, note } = SETS[part];
   const used = store[key];
@@ -58,7 +58,7 @@ export default function Designs({ start }) {
         <motion.div key={v.id} className="shot-text" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.18 }}><h2>{v.name}</h2><p>{v.note}</p></motion.div>
         <div className="designs-foot">
           <div className="pair even"><Button kind="secondary" onClick={send}><Send size={17} strokeWidth={2} />Send my picks</Button><Button onClick={() => { set({ [key]: v.id }); say(`${word} ${v.id} is in use`); nav.back(); }}>{v.id === used ? 'Keep' : 'Use'} design {v.id}</Button></div>
-          <button type="button" className="text-btn" onClick={() => { set({ chip: !chip }); say(chip ? 'Hidden. Bring them back from Account' : 'Shown again'); }}>{chip ? 'Hide the design buttons' : 'Show the design buttons'}</button>
+          <button type="button" className="text-btn" onClick={() => { set({ buttons: !buttons }); say(buttons ? 'Hidden. Bring them back from Account' : 'Shown again'); }}>{buttons ? 'Hide the design buttons' : 'Show the design buttons'}</button>
           {install.can && <button type="button" className="install" onClick={install.ask}><SquarePlus size={20} strokeWidth={1.75} /><span><b>Install on this phone</b>Opens full screen, like an app</span></button>}
           {install.ios && <div className="install"><Share size={20} strokeWidth={1.75} /><span><b>Install on this iPhone</b>In Safari, tap Share, then Add to Home Screen</span></div>}
         </div>

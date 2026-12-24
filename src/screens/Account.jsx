@@ -36,6 +36,7 @@ export default function Account({ who = 'member', asPage }) {
         <Row value={home} onClick={() => nav.push('/designs', 'modal')}>Home design</Row>
         <Row value={cards} onClick={() => nav.push('/designs/cards', 'modal')}>Card design</Row>
         <Row onClick={() => nav.push('/screens')}>Waiting, empty and error screens</Row>
+        <Row plain value={__VERSION__}>Preview version</Row>
       </Sec>
       <Sec title="Account and security">
         <Row onClick={later}>Recovery Key</Row><Row onClick={later}>Update Password</Row>

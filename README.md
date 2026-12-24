@@ -29,6 +29,12 @@ npx vercel --prod
 `vercel.json` already handles page links and keeps the site out of search engines.
 The link is still open to anyone who has it.
 
+### After an update
+
+A phone keeps a saved copy so the app can open without internet. From version 1.2.0 on, a new deploy replaces it by itself.
+Coming from an older copy, close the app fully and open it twice.
+To check, open Account and look at **Preview version**. Raise `version` in `package.json` when you deploy a change.
+
 ## Install it on a phone
 
 - **iPhone:** open the link in Safari, tap Share, then Add to Home Screen.
@@ -37,7 +43,7 @@ The link is still open to anyone who has it.
 ## Let the client choose the designs
 
 - **Home:** the button on Home ("Home design P, Change") opens all designs. Swipe, then tap **Use design**.
-- **Cards:** the switch at the bottom of every module (Cards 1, 2, 3, 4) changes the cards on the spot.
+- **Cards:** the switch at the bottom of every module (Card design 1 2 3 4) changes the cards on the spot.
 - **Send my picks** opens the phone's share box with a message naming both choices.
 - Send a link that opens on your choice: `https://your-site.vercel.app/?home=K&cards=2`
   (home: I, J, K, P, N, O or Mix. cards: 1 to 4).
@@ -48,7 +54,7 @@ The link is still open to anyone who has it.
 
 | What | File |
 | --- | --- |
-| Home designs | `src/screens/home/variants.jsx` |
+| Home designs (used by Deep Search and IOC) | `src/screens/home/variants.jsx` |
 | Card design 1 | `src/ui/cards.jsx` |
 | Card designs 2, 3 and 4 | `src/ui/cardDesigns.jsx` |
 | Home numbers, lists of designs, designs shown first (`DEFAULT_HOME`, `DEFAULT_CARDS`) | `src/data/home.js` |

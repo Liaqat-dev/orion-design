@@ -1,4 +1,5 @@
-// The seven Home designs. Each one gets the open index and a way to change it.
+// The seven designs of the Search home, used by Deep Search and IOC.
+// Each one gets the open index, a way to change it, and the title and search bar to show.
 import { useEffect, useRef } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { cx, Icon, World } from '../../ui/basics.jsx';
@@ -7,8 +8,7 @@ import { SearchBar, Top } from '../../ui/chrome.jsx';
 import { HOME, INDEXES } from '../../data/home.js';
 
 const move = { type: 'spring', stiffness: 380, damping: 36 };
-const PH = 'Company, domain, person, CVE…';
-const Head = ({ tone, search }) => <><Top title="Deep Search" tone={tone} /><SearchBar scope="deep" placeholder={PH} {...search} /></>;
+const Head = ({ tone, title, search }) => <><Top title={title} tone={tone} /><SearchBar {...search} /></>;
 
 // a number that slides to its next value
 const Num = ({ v, className }) => (
@@ -34,7 +34,7 @@ const Shares = ({ index }) => <div className="shares">{HOME[index].top.map(([l, 
 const change = (d) => `documents, ${d.day} today, ${d.week} this week`;
 
 // I: cards you swipe
-function HomeI({ index, setIndex, search }) {
+function HomeI({ index, setIndex, title, search }) {
   const box = useRef(null);
   const byUser = useRef(false);
   useEffect(() => {
@@ -51,7 +51,7 @@ function HomeI({ index, setIndex, search }) {
   };
   return (
     <>
-      <Head search={search} />
+      <Head title={title} search={search} />
       <div className="i-cards" ref={box} onScroll={settle}>
         {INDEXES.map((k) => (
           <button key={k} type="button" className={cx('i-card', k === index && 'on')} aria-pressed={k === index} onClick={() => setIndex(k)}>
@@ -85,14 +85,14 @@ function Pile({ index, setIndex }) {
     </div>
   );
 }
-const HomeJ = ({ index, setIndex, search }) => <><Head search={search} /><div className="pad14"><Pile index={index} setIndex={setIndex} /></div><div className="pad"><Figures index={index} /></div></>;
+const HomeJ = ({ index, setIndex, title, search }) => <><Head title={title} search={search} /><div className="pad14"><Pile index={index} setIndex={setIndex} /></div><div className="pad"><Figures index={index} /></div></>;
 
 // K and P: the map stays put and the list slides over it
-function MapBehind({ index, setIndex, search, dark }) {
+function MapBehind({ index, setIndex, title, search, dark }) {
   return (
     <>
       <div className={cx('k-map', dark && 'dark')}>
-        <Head tone={dark ? 'on-dark' : 'on-map'} search={{ ...search, className: 'white' }} />
+        <Head title={title} tone={dark ? 'on-dark' : 'on-map'} search={{ ...search, className: 'white' }} />
         <Num v={HOME[index].total} className="n62" /><p>{`documents, ${HOME[index].day} today and ${HOME[index].week} this week`}</p>
         <World on={dark ? '#BFD3F1' : 'var(--blue)'} />
       </div>
@@ -104,21 +104,21 @@ const HomeK = (p) => <MapBehind {...p} />;
 const HomeP = (p) => <MapBehind {...p} dark />;
 
 // N: night map with the search bar on its edge
-const HomeN = ({ index, setIndex, search }) => (
+const HomeN = ({ index, setIndex, title, search }) => (
   <>
-    <div className="n-map"><World on="#6F9BE0" stroke={3.2} /><Top title="Deep Search" tone="on-dark" /><div className="n-big"><Num v={HOME[index].total} className="n68" /><p>{change(HOME[index])}</p></div></div>
-    <div className="n-search"><SearchBar scope="deep" placeholder={PH} className="edge" {...search} /></div>
+    <div className="n-map"><World on="#6F9BE0" stroke={3.2} /><Top title={title} tone="on-dark" /><div className="n-big"><Num v={HOME[index].total} className="n68" /><p>{change(HOME[index])}</p></div></div>
+    <div className="n-search"><SearchBar className="edge" {...search} /></div>
     <div className="pad"><div className="n-tabs">{INDEXES.map((k) => <button key={k} type="button" aria-pressed={k === index} onClick={() => setIndex(k)}>{k}</button>)}</div><Figures index={index} tagged="share" /></div>
   </>
 );
 
 // O: a hand of cards
 const POSE = [{ x: 22, y: 0, rotate: 4.5 }, { x: -2, y: 58, rotate: -3.5 }, { x: 0, y: 128, rotate: 0 }];
-function HomeO({ index, setIndex, search }) {
+function HomeO({ index, setIndex, title, search }) {
   const back = INDEXES.filter((k) => k !== index).reverse();
   return (
     <>
-      <Head search={search} />
+      <Head title={title} search={search} />
       <div className="fan">
         {INDEXES.map((k) => {
           const at = k === index ? 2 : back.indexOf(k);
@@ -138,11 +138,14 @@ function HomeO({ index, setIndex, search }) {
 }
 
 // Mix: map on top, pile of cards on a white sheet
-const HomeMix = ({ index, setIndex, search }) => (
+const HomeMix = ({ index, setIndex, title, search }) => (
   <>
-    <div className="mix-map"><Head tone="on-map" search={{ ...search, className: 'white' }} /><World /></div>
+    <div className="mix-map"><Head title={title} tone="on-map" search={{ ...search, className: 'white' }} /><World /></div>
     <div className="mix-sheet"><div className="pad14"><Pile index={index} setIndex={setIndex} /></div><div className="pad"><Figures index={index} tagged="docs" /></div></div>
   </>
 );
+
+// the stats alone, under a notice
+export const Stats = ({ index, setIndex }) => <><div className="pad14"><Pile index={index} setIndex={setIndex} /></div><div className="pad"><Figures index={index} tagged="docs" /></div></>;
 
 export const HOMES = { I: HomeI, J: HomeJ, K: HomeK, N: HomeN, O: HomeO, P: HomeP, Mix: HomeMix };

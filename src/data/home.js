@@ -56,6 +56,6 @@ export const DEFAULT_CARDS = '2';
 export const CARD_DESIGNS = [
   { id: '1', name: 'Plain list', note: 'Date on the left, thin lines between records.' },
   { id: '2', name: 'White boxes', note: 'Each record is its own box on a grey page.' },
-  { id: '3', name: 'Short rows', note: 'Two lines each, so many more fit on the screen.' },
-  { id: '4', name: 'Solid colour', note: 'Like the cards on Home. The colour shows status or risk.' },
+  { id: '3', name: 'Timeline', note: 'Records grouped by day along a thin line.' },
+  { id: '4', name: 'Tickets', note: 'White tickets with the key facts on the stub.' },
 ];

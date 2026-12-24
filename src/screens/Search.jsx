@@ -25,8 +25,8 @@ export default function Search({ scope }) {
     if (!text) return;
     input.current?.blur();
     search(scope, text);
-    // Deep Search opens its results. The others go back to the list they came from.
-    if (scope === 'deep') nav.replace('/results'); else nav.back();
+    // Deep Search and IOC open their results. Modules go back to the list they came from.
+    if (scope === 'deep') nav.land('/results'); else if (scope === 'ioc') nav.land('/ioc/results'); else nav.back();
   };
   const bold = (v) => { const at = v.toLowerCase().indexOf(needle); return needle && at >= 0 ? <>{v.slice(0, at)}<b>{v.slice(at, at + needle.length)}</b>{v.slice(at + needle.length)}</> : v; };
   return (

@@ -88,6 +88,10 @@ export function Navigator({ first, home, render }) {
         commit([...ref.current.slice(0, -1), entry(path, mode)]);
         place(at, ref.current.length, path);
       },
+      // swap this screen for `path`, or step back if that is where we came from
+      land(path) {
+        if (ref.current[ref.current.length - 2]?.path === path) api.back(); else api.replace(path);
+      },
       // open a place from the menu or the dock: always one step above Home
       jump(path) {
         instant = false;
