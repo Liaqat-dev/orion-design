@@ -39,14 +39,14 @@ export default function Module({ id }) {
   const narrowed = chips.length || (q && !m.start) || (m.start && q !== m.start) || (m.tabs && tab !== m.tabs[0]) || on !== 'All' || !m.total;
   const n = narrowed ? list.length : m.total;
   return (
-    <Screen scrollRef={box} floating={<BackToTop box={box} />}>
+    <Screen list scrollRef={box} floating={<BackToTop box={box} />}>
       <Top title={m.name} />
       <SearchBar scope={id} value={q} placeholder={m.ph} count={chips.length} onFilter={ov.show} onClear={() => { search(id, ''); if (m.start) nav.push(`/search/${id}`, 'fade'); }} />
       <Chips items={chips} />
       {m.tabs && <Tabs className="stick" items={m.tabs} value={tab} onChange={setTab} />}
       {m.refine && <Tabs className="refine stick" items={REFINE} value={on} onChange={setOn} />}
       {loading ? <><div className="searching"><Loader /><b>Loading {m.unit}</b></div><div className="cards"><SkeletonCard /><SkeletonCard /></div></>
-        : list.length ? <><Stat n={n} unit={on === 'Password' ? 'records with a password' : `${n === 1 ? { stories: 'story' }[m.unit] || m.unit.replace(/s$/, '') : m.unit}${chips.length ? ' with these filters' : ''}`} /><Cards items={list} /></>
+        : list.length ? <><Stat n={n} unit={on === 'Password' ? 'records with a password' : `${n === 1 ? { stories: 'story' }[m.unit] || m.unit.replace(/s$/, '') : m.unit}${chips.length ? ' with these filters' : ''}`} /><Cards items={list} legend /></>
         : m.refine && on !== 'All' && !chips.length ? <EmptyRefine on={on} total={m.total} onAll={() => setOn('All')} />
         : <Notice title={chips.length ? 'The filters hid everything' : 'Nothing here in the sample'} actions={<Button onClick={() => { setF(EMPTY); setTab(m.tabs?.[0] || 'All'); setOn('All'); search(id, m.start || ''); }}>Show everything</Button>}>{chips.length ? 'Remove one, or clear them all.' : `This preview has no ${m.unit} for ${q || tab}.`}</Notice>}
       <FilterSheet ov={ov} over={m.name} conf={m.filters} value={f} onApply={setF} />

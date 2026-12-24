@@ -50,3 +50,12 @@ export const VARIANTS = [
   { id: 'O', name: 'A hand of cards', note: 'Cards fanned out. Tap one to bring it forward.', bar: '#FFFFFF' },
   { id: 'Mix', name: 'Map and stacked cards', note: 'The map from K with the cards from J.', bar: '#E7EEF8' },
 ];
+
+// The card designs for the modules, IOC and search results.
+export const DEFAULT_CARDS = '2';
+export const CARD_DESIGNS = [
+  { id: '1', name: 'Plain list', note: 'Date on the left, thin lines between records.' },
+  { id: '2', name: 'White boxes', note: 'Each record is its own box on a grey page.' },
+  { id: '3', name: 'Short rows', note: 'Two lines each, so many more fit on the screen.' },
+  { id: '4', name: 'Solid colour', note: 'Like the cards on Home. The colour shows status or risk.' },
+];

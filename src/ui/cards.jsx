@@ -7,8 +7,9 @@ import { Dialog } from './overlays.jsx';
 import { useNav, useOverlay } from '../nav/navigation.jsx';
 import { find } from '../data/records.js';
 import { useStore } from '../store.jsx';
+import { Compact, LEGEND, Panel } from './cardDesigns.jsx';
 
-const useOpen = (kind, id) => { const nav = useNav(); return () => nav.push(`/report/${kind}/${id}`); };
+export const useOpen = (kind, id) => { const nav = useNav(); return () => nav.push(`/report/${kind}/${id}`); };
 const Go = ({ onClick }) => <IconButton label="View report" className="go" onClick={onClick}><ArrowRight size={22} strokeWidth={2} /></IconButton>;
 const Foot = ({ children, onOpen }) => <div className="card-foot"><div className="facts">{children}</div><Go onClick={onOpen} /></div>;
 const Day = ({ date }) => { const [d, m, y] = date.split(' '); return <div className="day"><b>{d}</b><span>{m}</span><small>{y}</small></div>; };
@@ -80,7 +81,7 @@ export function ExploitCard({ id, r }) {
     </article>
   );
 }
-const KV = ({ k, children, mono }) => <div className="kv"><span>{k}</span><div className={cx('clip', mono ? 'mono' : 'strong')}>{children}</div></div>;
+export const KV = ({ k, children, mono }) => <div className="kv"><span>{k}</span><div className={cx('clip', mono ? 'mono' : 'strong')}>{children}</div></div>;
 export function ActorCard({ id, r }) {
   const open = useOpen('actor', id);
   return (
@@ -94,10 +95,10 @@ export function ActorCard({ id, r }) {
 }
 
 // a hidden password. Showing it asks first
-function Secret({ value, shown, ask }) {
+export function Secret({ value, shown, ask }) {
   return shown ? <b className="mono">{value}</b> : <span className="secret">••••••••<button type="button" onClick={ask}>Show</button></span>;
 }
-function Details({ r, shown, ask }) {
+export function Details({ r, shown, ask }) {
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState(r.groups[0][0]);
   const { say } = useStore();
@@ -120,35 +121,55 @@ function Details({ r, shown, ask }) {
     </div>
   );
 }
-export function LoginCard({ r }) {
+// a record's passwords stay hidden until the person confirms
+export function useSecret(r) {
   const [shown, setShown] = useState(false);
-  const ask = useOverlay();
+  const ov = useOverlay();
+  const many = !r.pw;
+  return { shown, ask: ov.show, dialog: <Dialog ov={ov} title={many ? 'Show these passwords?' : 'Show this password?'} action={many ? 'Show them' : 'Show it'} onAction={() => { setShown(true); ov.hide(); }}>{many ? 'They stay' : 'It stays'} on screen until you leave the results.</Dialog> };
+}
+export const PayCard = ({ card }) => <div className="paycard"><div className="mono">{card[0]}</div><div className="line"><div><small>Holder</small><span className="mono">{card[1]}</span></div><div><small>Expires</small><span className="mono">{card[2]}</span></div></div></div>;
+export function LoginCard({ r }) {
+  const { shown, ask, dialog } = useSecret(r);
   const kind = { Login: 'key', Card: 'card', Session: 'cookie' }[r.type];
   return (
     <article className="card">
       <div className="line login-top"><div className="grow"><div className="login-k"><Icon name={kind} size={16} /><b>{r.type}</b>{r.date}</div><div className="site mono clip"><Mark>{r.site}</Mark></div>{r.more && <small>and {r.more} more sites</small>}</div><div className="conf"><b>{r.conf}</b><small>Confidence</small></div></div>
-      {r.card && <div className="paycard"><div className="mono">{r.card[0]}</div><div className="line"><div><small>Holder</small><span className="mono">{r.card[1]}</span></div><div><small>Expires</small><span className="mono">{r.card[2]}</span></div></div></div>}
+      {r.card && <PayCard card={r.card} />}
       <div>
         {r.rows.map(([k, v, m]) => <KV key={k} k={k} mono={m}><Mark>{v}</Mark></KV>)}
-        {r.pw && <KV k="Password"><Secret value={r.pw} shown={shown} ask={ask.show} /></KV>}
+        {r.pw && <KV k="Password"><Secret value={r.pw} shown={shown} ask={ask} /></KV>}
         <KV k="Found in">{r.from}</KV>
       </div>
-      <Details r={r} shown={shown} ask={ask.show} />
-      <Dialog ov={ask} title="Show this password?" action="Show it" onAction={() => { setShown(true); ask.hide(); }}>It stays on screen until you leave the results.</Dialog>
+      <Details r={r} shown={shown} ask={ask} />
+      {dialog}
     </article>
   );
 }
 export function ThreatCard({ r }) {
-  const [shown, setShown] = useState(false);
-  const ask = useOverlay();
+  const { shown, ask, dialog } = useSecret(r);
   return (
     <article className="card">
       <div className="dated"><Day date={r.date} /><div className="stack6"><div className="line top-line"><h3 className="grow">{r.title}</h3><CopyButton value={r.domain} label="Copy domain" /></div><small className="muted14">{r.source}</small><div className="mono clip"><Mark>{r.domain}</Mark></div><p>{r.text}</p></div></div>
-      <Details r={r} shown={shown} ask={ask.show} />
-      <Dialog ov={ask} title="Show these passwords?" action="Show them" onAction={() => { setShown(true); ask.hide(); }}>They stay on screen until you leave the results.</Dialog>
+      <Details r={r} shown={shown} ask={ask} />
+      {dialog}
     </article>
   );
 }
 const KINDS = { report: ReportCard, site: SiteCard, post: PostCard, chat: ChatCard, exploit: ExploitCard, actor: ActorCard, login: LoginCard, threat: ThreatCard };
-export const Card = memo(function Card({ kind, id }) { const K = KINDS[kind]; return <K id={id} r={find(kind, id)} />; });
-export const Cards = ({ items }) => <div className="cards">{items.map(([kind, id]) => <Card key={id} kind={kind} id={id} />)}</div>;
+export const Card = memo(function Card({ kind, id, design }) {
+  const r = find(kind, id);
+  if (design === '3') return <Compact kind={kind} id={id} r={r} />;
+  if (design === '2' || design === '4') return <Panel kind={kind} id={id} r={r} colour={design === '4'} />;
+  const K = KINDS[kind];
+  return <K id={id} r={r} />;
+});
+export function Cards({ items, legend }) {
+  const { cards } = useStore();
+  return (
+    <motion.div key={cards} className={`cards cards-${cards}`} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }}>
+      {legend && cards === '4' && items[0] && <p className="legend">{LEGEND[items[0][0]]}</p>}
+      {items.map(([kind, id]) => <Card key={id} kind={kind} id={id} design={cards} />)}
+    </motion.div>
+  );
+}

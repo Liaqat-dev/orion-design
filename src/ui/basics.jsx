@@ -48,7 +48,7 @@ export function Mark({ children }) {
 
 export const Heading = ({ children, right, className }) => <div className={cx('heading', className)}><h2>{children}</h2>{right}</div>;
 export const Count = ({ n, unit }) => <span className="count"><b>{n}</b> {unit}</span>;
-export const Stat = ({ n, unit }) => <div className="stat"><div className="stat-n">{n}</div><div className="stat-u">{unit}</div></div>;
+export const Stat = ({ n, unit }) => <div className="stat"><b>{n}</b> {unit}</div>;
 export const Notice = ({ title, children, actions }) => (
   <div className="notice"><h2>{title}</h2><p>{children}</p>{actions && <div className="notice-actions">{actions}</div>}</div>
 );

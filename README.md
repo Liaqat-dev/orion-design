@@ -34,12 +34,14 @@ The link is still open to anyone who has it.
 - **iPhone:** open the link in Safari, tap Share, then Add to Home Screen.
 - **Android:** open the link in Chrome, tap the menu, then Install app or Add to Home screen.
 
-## Let the client choose a Home design
+## Let the client choose the designs
 
-- The button on Home ("Home design P, Change") opens all designs. Swipe, then tap **Use design**.
-- **Send my pick** opens the phone's share box with a message naming the design.
-- Send a link that opens on one design: `https://your-site.vercel.app/?home=K` (I, J, K, P, N, O or Mix).
-- **Hide the button on Home** gives a clean view. Bring it back from Account, Home design.
+- **Home:** the button on Home ("Home design P, Change") opens all designs. Swipe, then tap **Use design**.
+- **Cards:** the switch at the bottom of every module (Cards 1, 2, 3, 4) changes the cards on the spot.
+- **Send my picks** opens the phone's share box with a message naming both choices.
+- Send a link that opens on your choice: `https://your-site.vercel.app/?home=K&cards=2`
+  (home: I, J, K, P, N, O or Mix. cards: 1 to 4).
+- **Hide the design buttons** gives a clean view. Bring them back from Account.
 - Waiting, empty and error screens are under Account.
 
 ## Where things are
@@ -47,13 +49,15 @@ The link is still open to anyone who has it.
 | What | File |
 | --- | --- |
 | Home designs | `src/screens/home/variants.jsx` |
-| Home numbers, list of designs, first design shown (`DEFAULT_HOME`) | `src/data/home.js` |
+| Card design 1 | `src/ui/cards.jsx` |
+| Card designs 2, 3 and 4 | `src/ui/cardDesigns.jsx` |
+| Home numbers, lists of designs, designs shown first (`DEFAULT_HOME`, `DEFAULT_CARDS`) | `src/data/home.js` |
 | Sample records | `src/data/records.js` |
 | The nine modules | `src/data/modules.js` |
 | Colours, type, spacing | `src/styles.css` |
 | Moving between screens | `src/nav/navigation.jsx` |
 | Sheets, dialogs, side menu | `src/ui/overlays.jsx` |
-| Pictures in the design picker | `public/home/*.webp` |
+| Pictures in the design picker | `public/home/*.webp`, `public/cards/*.webp` |
 
 To add a Home design: write it in `variants.jsx`, add it to `VARIANTS` in `home.js`, and put a 390 x 780 picture in `public/home/`.
 To remove one, delete its line from `VARIANTS`.

@@ -28,7 +28,7 @@ function render(path) {
     case 'module': return MODULES[a] ? <Module key={a} id={a} /> : <Home />;
     case 'report': return <Report kind={a} id={b} />;
     case 'account': return <Account />;
-    case 'designs': return <Designs />;
+    case 'designs': return <Designs start={a === 'cards' ? 'Cards' : 'Home'} />;
     case 'screens': return <StateList />;
     case 'screen': return <StateScreen key={a} id={a} />;
     case 'tab': return <Tab id={a} />;

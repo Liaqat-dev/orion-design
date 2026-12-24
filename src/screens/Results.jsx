@@ -46,7 +46,7 @@ export default function Results() {
   const head = (tone, white) => <><Top title="Deep Search" tone={tone} /><SearchBar scope="deep" value={q} count={chips.length} className={white ? 'white' : undefined} onFilter={ov.show} onClear={() => { store.search('deep', ''); nav.back(); }} /><Chips items={chips} /></>;
   const sheet = <FilterSheet key="filters" ov={ov} over="Deep Search" conf={DEEP} value={f} onApply={setF} />;
 
-  if (loading) return <Screen>{head()}<div className="searching"><Loader /><b>Searching ten groups</b></div><div className="cards"><SkeletonCard /><SkeletonCard /><SkeletonCard /></div>{sheet}</Screen>;
+  if (loading) return <Screen list>{head()}<div className="searching"><Loader /><b>Searching ten groups</b></div><div className="cards"><SkeletonCard /><SkeletonCard /><SkeletonCard /></div>{sheet}</Screen>;
   if (!known(q)) return (
     <Screen bar="#E7EEF8"><NoResults top={head('on-map', true)} title={<>Nothing out there for {q}</>} actions={<><Action icon={<Search size={20} strokeWidth={1.75} />} onClick={() => store.search('deep', Q)}>Try {Q}</Action><Action icon={<FingerprintPattern size={20} strokeWidth={1.75} />} onClick={() => { store.search('ioc', q); nav.push('/ioc'); }}>Look it up in IOC</Action></>}>Check the spelling, or search for part of the name.</NoResults>{sheet}</Screen>
   );
@@ -56,15 +56,15 @@ export default function Results() {
   const big = [...groups].sort((a, b) => b.n - a.n).slice(0, 2);
   const rest = total - big.reduce((a, g) => a + g.n, 0);
   return (
-    <Screen>
+    <Screen list>
       {head()}
       <Tabs className="stick" items={['All', ...groups.map((g) => [g.tab, g.n])]} value={shown === groups ? 'All' : tab} onChange={setTab} />
       {shown === groups && (
-        <div className="total"><div className="num n58">{total}</div><small>results for {q}, in {groups.length === 10 ? 'ten' : groups.length} group{groups.length === 1 ? '' : 's'}</small>
+        <div className="total"><div className="num n44">{total}</div><small>results for {q}, in {groups.length === 10 ? 'ten' : groups.length} group{groups.length === 1 ? '' : 's'}</small>
           <div className="shares">{big.map((g) => <div key={g.id}><b>{g.n}</b><small>{g.tab}</small></div>)}{rest > 0 && <div><b>{rest}</b><small>All others</small></div>}</div></div>
       )}
       {shown.map((g) => {
-        const n = more[g.id] ? 4 : 2;
+        const n = more[g.id] ? 4 : store.cards === '3' ? 3 : 2; // short rows leave room for one more
         return (
           <section key={g.id} className="results">
             <Heading right={<Count n={g.n} unit={g.n === 1 ? 'result' : 'results'} />}>{g.title}</Heading>

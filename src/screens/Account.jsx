@@ -20,7 +20,7 @@ const Sec = ({ title, children }) => <section className="set-group"><h2>{title}<
 export default function Account({ who = 'member', asPage }) {
   const p = PEOPLE[who];
   const nav = useNav();
-  const { say, set, visible, home } = useStore();
+  const { say, set, visible, home, cards } = useStore();
   const out = useOverlay();
   const later = () => say(NOT_HERE);
   return (
@@ -34,6 +34,7 @@ export default function Account({ who = 'member', asPage }) {
       </div>
       <Sec title="Design preview">
         <Row value={home} onClick={() => nav.push('/designs', 'modal')}>Home design</Row>
+        <Row value={cards} onClick={() => nav.push('/designs/cards', 'modal')}>Card design</Row>
         <Row onClick={() => nav.push('/screens')}>Waiting, empty and error screens</Row>
       </Sec>
       <Sec title="Account and security">

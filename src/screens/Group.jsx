@@ -36,10 +36,10 @@ export default function Group({ id }) {
     return () => { io.disconnect(); clearTimeout(t); };
   }, [n, left]);
   return (
-    <Screen scrollRef={box} floating={<BackToTop box={box} />}>
+    <Screen list scrollRef={box} floating={<BackToTop box={box} />}>
       <Top title={g.title} back><SearchBar scope="deep" value={query.deep || Q} count={count} onFilter={ov.show} /></Top>
       <Stat n={total} unit={`results for ${query.deep || Q}`} />
-      <Cards items={ids.slice(0, n).map((x) => [g.kind, x])} />
+      <Cards items={ids.slice(0, n).map((x) => [g.kind, x])} legend />
       {left ? <div ref={end}><SkeletonCard /><div className="loading-more"><Loader /><b>Loading more, {Math.min(n, ids.length)} of {total}</b></div></div>
         : <div className="the-end"><h2>{total > ids.length ? 'End of the sample' : `That’s all ${total}`}</h2><p>{total > ids.length ? `This preview holds ${ids.length} of the ${total}.` : `No more results in ${g.title}.`}</p></div>}
       <FilterSheet ov={ov} over={g.title} conf={CONF} value={f} onApply={(x) => set({ deepFilter: x })} />

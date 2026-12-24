@@ -35,14 +35,14 @@ export default function Ioc() {
   const sheet = <FilterSheet key="filters" ov={ov} over="IOC" conf={CONF} value={f} onApply={setF} />;
   const head = (tone, white) => <><Top title="IOC" tone={tone} /><SearchBar scope="ioc" value={q} placeholder="Email, domain, IP or hash" count={chips.length} className={white ? 'white' : undefined} onFilter={ov.show} onClear={() => { search('ioc', ''); nav.push('/search/ioc', 'fade'); }} /><Chips items={chips} /></>;
 
-  if (loading) return <Screen>{head()}<div className="searching"><Loader /><b>Checking logs and threats</b></div><div className="cards"><SkeletonCard /><SkeletonCard /><SkeletonCard /></div>{sheet}</Screen>;
+  if (loading) return <Screen list>{head()}<div className="searching"><Loader /><b>Checking logs and threats</b></div><div className="cards"><SkeletonCard /><SkeletonCard /><SkeletonCard /></div>{sheet}</Screen>;
   if (q && !known(q) && !/203\.0\.113/.test(q)) return (
     <Screen bar="#E7EEF8"><NoResults top={head('on-map', true)} title="No stealer or threat records" actions={<><Action icon={<Layers size={20} strokeWidth={1.75} />} onClick={() => { search('deep', q); nav.push('/results'); }}>Try Deep Search</Action><Action icon={<SlidersHorizontal size={20} strokeWidth={1.75} />} onClick={ov.show}>Build a search by field</Action></>}>{q} isn’t in any log or threat record we hold.</NoResults>{sheet}</Screen>
   );
   const counts = chips.length ? [s.length, t.length] : ['1,342', '87'];
   const list = s.filter((id) => refined(id, on));
   return (
-    <Screen>
+    <Screen list>
       {head()}
       <div className="two">
         {['Stealers', 'Threats'].map((l, i) => <motion.button key={l} type="button" aria-pressed={tab === l} onClick={() => setTab(l)} initial={false} animate={{ backgroundColor: tab === l ? '#0E1A2E' : '#E7EEF8', color: tab === l ? '#FFFFFF' : '#0E1A2E' }} transition={{ duration: 0.2 }}><b>{counts[i]}</b><span>{l}</span></motion.button>)}
@@ -50,8 +50,8 @@ export default function Ioc() {
       <motion.div key={tab} initial={{ opacity: 0, x: tab === 'Threats' ? 24 : -24 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.24 }}>
         {tab === 'Stealers' ? <>
           <Tabs className="refine" items={REFINE} value={on} onChange={setOn} />
-          {list.length ? <Cards items={list.map((id) => ['login', id])} /> : <EmptyRefine on={on} total={counts[0]} onAll={() => setOn('All')} />}
-        </> : t.length ? <Cards items={t.map((id) => ['threat', id])} /> : <Notice title="No threat records">Nothing here fits these filters.</Notice>}
+          {list.length ? <Cards items={list.map((id) => ['login', id])} legend /> : <EmptyRefine on={on} total={counts[0]} onAll={() => setOn('All')} />}
+        </> : t.length ? <Cards items={t.map((id) => ['threat', id])} legend /> : <Notice title="No threat records">Nothing here fits these filters.</Notice>}
       </motion.div>
       {sheet}
     </Screen>

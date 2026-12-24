@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['wordmark.svg', 'logo-mark.png', 'icons/*.png', 'home/*.webp'],
+      includeAssets: ['wordmark.svg', 'logo-mark.png', 'icons/*.png', 'home/*.webp', 'cards/*.webp'],
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2}'],
         navigateFallback: '/index.html',

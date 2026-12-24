@@ -1,6 +1,6 @@
 // What the app remembers. Saved on this phone only.
 import { createContext, useContext, useMemo, useState, useCallback, useRef } from 'react';
-import { DEFAULT_HOME, VARIANTS } from './data/home.js';
+import { CARD_DESIGNS, DEFAULT_CARDS, DEFAULT_HOME, VARIANTS } from './data/home.js';
 import { MODULES } from './data/modules.js';
 
 const KEY = 'orion-preview';
@@ -9,8 +9,10 @@ const start = () => {
   const old = saved();
   const asked = new URLSearchParams(location.search).get('home');
   const known = (id) => VARIANTS.find((v) => v.id.toLowerCase() === String(id).toLowerCase())?.id;
-  const first = { signedIn: false, chip: true, locked: false, visible: true, ...old, home: known(asked) || known(old.home) || DEFAULT_HOME };
-  if (known(asked)) try { localStorage.setItem(KEY, JSON.stringify(first)); } catch { /* private mode */ }
+  const askedCards = new URLSearchParams(location.search).get('cards');
+  const card = [askedCards, old.cards].find((n) => CARD_DESIGNS.some((c) => c.id === n)) || DEFAULT_CARDS;
+  const first = { signedIn: false, chip: true, locked: false, visible: true, ...old, cards: card, home: known(asked) || known(old.home) || DEFAULT_HOME };
+  if (known(asked) || askedCards) try { localStorage.setItem(KEY, JSON.stringify(first)); } catch { /* private mode */ }
   return first;
 };
 

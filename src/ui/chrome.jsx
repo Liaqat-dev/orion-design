@@ -6,6 +6,7 @@ import { Drawer } from './overlays.jsx';
 import { useIsActive, useNav, useOverlay } from '../nav/navigation.jsx';
 import { LOCKED, MODULES } from '../data/modules.js';
 import { useStore } from '../store.jsx';
+import { CardSwitch } from './cardDesigns.jsx';
 
 // colours the phone's status bar to match the screen on top
 export function useStatusBar(color = '#FFFFFF') {
@@ -13,12 +14,16 @@ export function useStatusBar(color = '#FFFFFF') {
   useEffect(() => { if (active) document.querySelector('meta[name="theme-color"]').content = color; }, [active, color]);
 }
 
-export function Screen({ bar, dock, children, className, scrollRef, floating }) {
-  useStatusBar(bar);
+// `list` marks screens that show cards: they get the card switch, and a grey page for the white boxes
+export function Screen({ bar, dock, children, className, scrollRef, floating, list }) {
+  const { cards } = useStore();
+  const grey = list && cards === '2';
+  useStatusBar(bar || (grey ? '#F1F4F8' : undefined));
   return (
-    <div className={cx('screen', className)}>
+    <div className={cx('screen', className, grey && 'grey', list && 'has-switch')}>
       <div className="scroll" ref={scrollRef}>{children}</div>
       {floating}
+      {list && <CardSwitch />}
       {dock && <Dock on={dock} />}
     </div>
   );

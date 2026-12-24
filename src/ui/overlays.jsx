@@ -9,6 +9,9 @@ const spring = { type: 'spring', stiffness: 420, damping: 42, mass: 0.9 };
 const inFrame = (node) => createPortal(node, document.getElementById('over'));
 const Shade = ({ onClick }) => <motion.div className="shade" onClick={onClick} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.24 }} />;
 
+// keep the field you are typing in above the keyboard
+const showField = (e) => { const el = e.target; if (el.tagName === 'INPUT') setTimeout(() => el.scrollIntoView({ block: 'center', behavior: 'smooth' }), 320); };
+
 // slides up from the bottom. Drag its top part down to close
 export function Sheet({ ov, title, over, footer, children }) {
   const drag = useDragControls();
@@ -25,7 +28,7 @@ export function Sheet({ ov, title, over, footer, children }) {
               <div className="grow">{over && <small>{over}</small>}<h2>{title}</h2></div>
               <IconButton label="Close" onClick={ov.hide} onPointerDown={(e) => e.stopPropagation()}><X size={24} strokeWidth={1.75} /></IconButton>
             </div>
-            <div className="sheet-body">{children}</div>
+            <div className="sheet-body" onFocus={showField}>{children}</div>
             {footer && <div className="sheet-foot">{footer}</div>}
           </motion.div>
         </div>
